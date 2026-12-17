@@ -881,9 +881,12 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(err)
                     return
-            # ── Budget protection: only cheap models, capped reply length ──
-            if parsed_body.get("model") not in ALLOWED_MODELS:
-                parsed_body["model"] = ai_cfg.get("model") or DEFAULT_MODEL
+            # ── Always enforce Admin Panel's Active AI Model & max_tokens ──
+            admin_model = (ai_cfg.get("model") or "").strip()
+            if admin_model:
+                parsed_body["model"] = admin_model
+            elif parsed_body.get("model") not in ALLOWED_MODELS:
+                parsed_body["model"] = DEFAULT_MODEL
             try:
                 mt = int(parsed_body.get("max_tokens", 3000))
             except (TypeError, ValueError):
