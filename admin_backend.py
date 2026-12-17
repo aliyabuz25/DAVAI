@@ -924,7 +924,7 @@ DEFAULT_MODELS = [
 ]
 
 def _ai_models_fetch(body):
-    import urllib.request, urllib.error, ssl
+    import subprocess
     rows = db().execute("SELECT key, value FROM ai_config").fetchall()
     cfg  = {r["key"]: r["value"] for r in rows}
 
@@ -944,53 +944,55 @@ def _ai_models_fetch(body):
     else:
         candidates = [base_url + "/v1/models", base_url + "/models"]
 
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "x-api-key": api_key,
-        "anthropic-version": "2023-06-01",
-        "Accept": "application/json",
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-    }
-
     last_err = "Could not fetch models."
-    ctx = ssl.create_default_context()
     for url in candidates:
         try:
-            req = urllib.request.Request(url, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=12, context=ctx) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-                data = json.loads(raw)
-                items = None
-                if isinstance(data, dict):
-                    items = data.get("data") if isinstance(data.get("data"), list) else (
-                            data.get("models") if isinstance(data.get("models"), list) else None)
-                elif isinstance(data, list):
-                    items = data
+            cmd = [
+                "curl", "-sS", "-L", "--max-time", "15",
+                "-H", f"Authorization: Bearer {api_key}",
+                "-H", f"x-api-key: {api_key}",
+                "-H", "anthropic-version: 2023-06-01",
+                "-H", "Accept: application/json",
+                "-H", "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+                "-w", "\n%{http_code}",
+                url,
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=18)
+            if proc.returncode != 0:
+                last_err = (proc.stderr or "curl failed").strip()[:200]
+                continue
+            out = proc.stdout or ""
+            raw, _, code_str = out.rpartition("\n")
+            status_code = int(code_str.strip()) if code_str.strip().isdigit() else 0
+            if status_code >= 400 or status_code == 0:
+                last_err = f"HTTP {status_code}: {raw.strip()[:200]}"
+                continue
+            data = json.loads(raw)
+            items = None
+            if isinstance(data, dict):
+                items = data.get("data") if isinstance(data.get("data"), list) else (
+                        data.get("models") if isinstance(data.get("models"), list) else None)
+            elif isinstance(data, list):
+                items = data
 
-                if items is not None:
-                    seen = set()
-                    models = []
-                    for it in items:
-                        if isinstance(it, str):
-                            mid, label = it.strip(), it.strip()
-                        elif isinstance(it, dict):
-                            mid = str(it.get("id") or it.get("name") or it.get("model") or "").strip()
-                            disp = str(it.get("display_name") or it.get("label") or "").strip()
-                            label = f"{disp} ({mid})" if (disp and disp != mid) else mid
-                        else:
-                            continue
-                        if mid and mid not in seen:
-                            seen.add(mid)
-                            models.append({"id": mid, "label": label})
-                    models.sort(key=lambda m: m["id"].lower())
-                    return 200, {"ok": True, "models": models, "count": len(models), "source": url}
-                last_err = "Unexpected response format from models endpoint."
-        except urllib.error.HTTPError as e:
-            try:
-                err_txt = e.read().decode("utf-8", errors="replace")[:200]
-            except Exception:
-                err_txt = str(e)
-            last_err = f"HTTP {e.code}: {err_txt}"
+            if items is not None:
+                seen = set()
+                models = []
+                for it in items:
+                    if isinstance(it, str):
+                        mid, label = it.strip(), it.strip()
+                    elif isinstance(it, dict):
+                        mid = str(it.get("id") or it.get("name") or it.get("model") or "").strip()
+                        disp = str(it.get("display_name") or it.get("label") or "").strip()
+                        label = f"{disp} ({mid})" if (disp and disp != mid) else mid
+                    else:
+                        continue
+                    if mid and mid not in seen:
+                        seen.add(mid)
+                        models.append({"id": mid, "label": label})
+                models.sort(key=lambda m: m["id"].lower())
+                return 200, {"ok": True, "models": models, "count": len(models), "source": url}
+            last_err = "Unexpected response format from models endpoint."
         except Exception as e:
             last_err = str(e)
 
