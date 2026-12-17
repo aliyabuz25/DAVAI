@@ -679,9 +679,10 @@
                 <div class="col-md-6">
                   <label class="modal-label">Active AI Model</label>
                   <div style="display:flex;gap:8px">
-                    <select class="form-ctrl" id="model-select"></select>
+                    <select class="form-ctrl" id="model-select" onchange="onModelSelectChange()"></select>
                     <button class="btn-sm-ghost" id="btn-fetch-models" type="button" onclick="fetchAIModels(true)" style="white-space:nowrap;display:inline-flex;align-items:center;gap:6px"><i class="bi bi-arrow-clockwise"></i> Modelleri Otomatik Çek</button>
                   </div>
+                  <input class="form-ctrl" id="model-custom" placeholder="veya model adını elle girin (ör. codex/gpt-6-luna, o/claude-sonnet-5-5)" style="margin-top:6px"/>
                   <div style="font-size:.72rem;color:#71717a;margin-top:4px" id="ai-models-status"></div>
                 </div>
                 <div class="col-md-6">
@@ -1382,8 +1383,15 @@ let _aiModelsTimer = null;
 let _savedActiveModel = '';
 let _aiKeyAlreadySet = false;
 
+function onModelSelectChange() {
+  const sel = document.getElementById('model-select');
+  const inp = document.getElementById('model-custom');
+  if (sel && inp && sel.value) inp.value = sel.value;
+}
+
 function renderModelOptions(models, selectedId) {
   const mSel = document.getElementById('model-select');
+  const mInp = document.getElementById('model-custom');
   if (!mSel) return;
   const list = Array.isArray(models) ? [...models] : [];
   if (selectedId && !list.some(m => m.id === selectedId)) {
@@ -1392,6 +1400,7 @@ function renderModelOptions(models, selectedId) {
   mSel.innerHTML = list.map(m => `
     <option value="${esc(m.id)}" ${m.id === selectedId ? 'selected' : ''}>${esc(m.label || m.id)}</option>
   `).join('');
+  if (mInp && selectedId) mInp.value = selectedId;
 }
 
 function scheduleFetchAIModels() {
@@ -1466,9 +1475,11 @@ async function loadSettings() {
 }
 
 async function saveAIConfig() {
+  const customModel = (document.getElementById('model-custom')?.value || '').trim();
+  const selectModel = (document.getElementById('model-select')?.value || '').trim();
   const payload = {
     base_url:     document.getElementById('ai-base-url').value.trim(),
-    active_model: document.getElementById('model-select').value,
+    active_model: customModel || selectModel,
     max_tokens:   document.getElementById('ai-max-tokens').value,
     free_limit:   document.getElementById('ai-free-limit').value,
     pro_limit:    document.getElementById('ai-pro-limit').value,
