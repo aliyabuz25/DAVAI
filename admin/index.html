@@ -4,7 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>DAVAI Admin Panel</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css" rel="stylesheet"/>
 <style>
@@ -24,31 +25,17 @@
   *, *::before, *::after { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:.875rem; }
 
-  /* ── Sidebar (Bootstrap 5 Offcanvas + Nav Pills) ─ */
-  #sidebar.offcanvas-lg {
-    width: var(--sidebar-w);
-    background: var(--surface);
-    border-right: 1px solid rgba(255,255,255,0.08);
+  /* ── Sidebar (Tabler Vertical Navbar) ──────────── */
+  .navbar-vertical.navbar-expand-lg {
+    --tblr-navbar-bg: var(--surface);
+    --tblr-navbar-border-color: rgba(255,255,255,0.08);
   }
-  @media (min-width: 992px) {
-    #sidebar.offcanvas-lg {
-      position: fixed; top: 0; left: 0; bottom: 0;
-      z-index: 100;
-    }
-    #main { margin-left: var(--sidebar-w); }
-  }
-  #sidebar .nav-link {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px; border-radius: 7px;
-    color: var(--muted2); font-size: .83rem; font-weight: 500;
-    text-align: left; width: 100%; border: none; background: transparent;
-  }
-  #sidebar .nav-link:hover { background: var(--surface2); color: #fff; }
-  #sidebar .nav-link.active { background: var(--surface3); color: #fff; font-weight: 600; }
-  #sidebar .nav-link i { font-size: .95rem; width: 18px; text-align: center; }
+  .navbar-vertical .nav-link { gap: 10px; font-size: .83rem; border-radius: 6px; margin: 1px 8px; padding: 8px 10px; }
+  .navbar-vertical .nav-link.active { background: var(--surface3); color: #fff; font-weight: 600; }
+  .navbar-vertical .nav-link-icon { width: 18px; display: inline-flex; justify-content: center; font-size: 1.05rem; }
 
   /* ── Main ──────────────────────────────────────── */
-  #main { min-height:100vh; display:flex; flex-direction:column; }
+  #main.page-wrapper { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
   .topbar {
     height:54px; background:var(--bg); border-bottom:1px solid rgba(255,255,255,0.06);
     display:flex; align-items:center; justify-content:space-between;
@@ -155,9 +142,9 @@
   .modal-label  { font-size:.72rem; font-weight:600; color:var(--muted2); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; display:block; }
   .modal-footer { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
 
-  /* ── Pages ─────────────────────────────────────── */
-  .page { display:none; }
-  .page.active { display:block; }
+  /* ── Pages (scoped so Tabler .page wrapper works) ─ */
+  .content > .page { display:none; }
+  .content > .page.active { display:block; }
   .empty-row td { text-align:center; color:var(--muted); padding:36px !important; font-size:.82rem; }
 
   /* ── Toast ─────────────────────────────────────── */
@@ -167,50 +154,45 @@
 </head>
 <body>
 
-<!-- Sidebar (Bootstrap 5 Offcanvas + Nav Pills) -->
-<aside id="sidebar" class="offcanvas-lg offcanvas-start d-flex flex-column" tabindex="-1" aria-label="Sidebar Navigation">
-  <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom border-secondary-subtle">
-    <div class="d-flex align-items-center gap-2 fw-bold text-white" style="letter-spacing:.14em;font-size:.9rem">
-      <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius:5px;object-fit:contain">
-      DAVAI
-    </div>
-    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-  </div>
+<div class="page">
+<!-- Sidebar (Tabler Modern CMS Vertical Navbar) -->
+<aside id="sidebar" class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <h1 class="navbar-brand navbar-brand-autodark">
+      <a href="#" onclick="showPage('dashboard');return false" class="d-flex align-items-center gap-2 text-decoration-none text-white" style="letter-spacing:.14em;font-size:.92rem">
+        <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius:5px;object-fit:contain">
+        DAVAI
+      </a>
+    </h1>
+    <div class="collapse navbar-collapse" id="sidebar-menu">
+      <ul class="navbar-nav pt-lg-3">
+        <li class="nav-item"><a class="nav-link active" href="#" onclick="showPage('dashboard');return false"><span class="nav-link-icon"><i class="ti ti-layout-dashboard"></i></span><span class="nav-link-title">Dashboard</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('users');return false"><span class="nav-link-icon"><i class="ti ti-users"></i></span><span class="nav-link-title">Students / Users</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('homework');return false"><span class="nav-link-icon"><i class="ti ti-checklist"></i></span><span class="nav-link-title">Homework</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('payments');return false"><span class="nav-link-icon"><i class="ti ti-credit-card"></i></span><span class="nav-link-title">Payments</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('codes');return false"><span class="nav-link-icon"><i class="ti ti-key"></i></span><span class="nav-link-title">Promo Codes</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('announcements');return false"><span class="nav-link-icon"><i class="ti ti-speakerphone"></i></span><span class="nav-link-title">Announcements</span></a></li>
 
-  <div class="offcanvas-body d-flex flex-column p-2 flex-grow-1 overflow-y-auto">
-    <ul class="nav nav-pills flex-column gap-1 mb-2">
-      <li class="nav-item"><button class="nav-link active" onclick="showPage('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('users')"><i class="bi bi-people"></i> Students / Users</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('homework')"><i class="bi bi-journal-check"></i> Homework</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('payments')"><i class="bi bi-credit-card"></i> Payments</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('codes')"><i class="bi bi-key"></i> Promo Codes</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('announcements')"><i class="bi bi-megaphone"></i> Announcements</button></li>
-    </ul>
+        <li class="nav-item mt-3 pt-3 border-top border-secondary-subtle"><a class="nav-link" href="#" onclick="showPage('prompts');return false"><span class="nav-link-icon"><i class="ti ti-message-code"></i></span><span class="nav-link-title">Coach Prompts</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('chatlogs');return false"><span class="nav-link-icon"><i class="ti ti-robot"></i></span><span class="nav-link-title">AI Chat Logs</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('devices');return false"><span class="nav-link-icon"><i class="ti ti-device-mobile"></i></span><span class="nav-link-title">Cihazlar & Konum</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('site');return false"><span class="nav-link-icon"><i class="ti ti-palette"></i></span><span class="nav-link-title">Site Editor</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('settings');return false"><span class="nav-link-icon"><i class="ti ti-settings"></i></span><span class="nav-link-title">Settings</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('logs');return false"><span class="nav-link-icon"><i class="ti ti-terminal-2"></i></span><span class="nav-link-title">Rate Logs</span></a></li>
 
-    <hr class="border-secondary-subtle my-2">
-
-    <ul class="nav nav-pills flex-column gap-1">
-      <li class="nav-item"><button class="nav-link" onclick="showPage('prompts')"><i class="bi bi-chat-square-quote"></i> Coach Prompts</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('chatlogs')"><i class="bi bi-robot"></i> AI Chat Logs</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('devices')"><i class="bi bi-phone"></i> Cihazlar & Konum</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('settings')"><i class="bi bi-gear"></i> Settings</button></li>
-      <li class="nav-item"><button class="nav-link" onclick="showPage('logs')"><i class="bi bi-terminal"></i> Rate Logs</button></li>
-    </ul>
-
-    <div class="mt-auto pt-3 border-top border-secondary-subtle">
-      <button class="nav-link text-danger-emphasis" onclick="doLogout()"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+        <li class="nav-item mt-auto pt-3 border-top border-secondary-subtle"><a class="nav-link text-danger" href="#" onclick="doLogout();return false"><span class="nav-link-icon"><i class="ti ti-logout"></i></span><span class="nav-link-title">Sign Out</span></a></li>
+      </ul>
     </div>
   </div>
 </aside>
 
 <!-- Main -->
-<div id="main">
+<div id="main" class="page-wrapper">
   <div class="topbar">
     <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">
-        <i class="bi bi-list"></i>
-      </button>
       <span class="topbar-title" id="topbar-title">Dashboard</span>
     </div>
     <div class="topbar-right">
@@ -791,6 +773,7 @@
 
   </div>
 </div>
+</div>
 
 <!-- Modal: Add/Edit User -->
 <div class="modal-backdrop-custom" id="user-modal">
@@ -858,7 +841,7 @@
 
 <!-- JS deps -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
 
 <script>
@@ -912,7 +895,7 @@ const PAGE_TITLES = {
 };
 
 function showPage(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.content > .page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('#sidebar .nav-link').forEach(n => n.classList.remove('active'));
 
   const pEl = document.getElementById('page-' + name);
@@ -924,10 +907,10 @@ function showPage(name) {
     }
   });
 
-  const sb = document.getElementById('sidebar');
-  if (sb && window.bootstrap) {
-    const oc = bootstrap.Offcanvas.getInstance(sb);
-    if (oc) oc.hide();
+  const menu = document.getElementById('sidebar-menu');
+  if (menu && menu.classList.contains('show') && window.bootstrap) {
+    const col = bootstrap.Collapse.getInstance(menu);
+    if (col) col.hide();
   }
 
   document.getElementById('topbar-title').textContent = PAGE_TITLES[name] || name;
