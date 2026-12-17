@@ -1,0 +1,14 @@
+.git
+.gitignore
+node_modules
+davai-mobile/node_modules
+davai-mobile/src
+davai-mobile/android
+davai-mobile/ios
+davai-mobile/www
+davai-mobile/*.sh
+davai-mobile/BUILD.txt
+*.zip
+*.tar.gz
+*.log
+.DS_Store
