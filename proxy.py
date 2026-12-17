@@ -789,6 +789,17 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         import subprocess, json as _json
         ip = self.client_ip()
 
+        # ── Device & Location Telemetry ──────────────────────────────
+        if self.path.split("?")[0] == "/api/telemetry/device":
+            try:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                raw = self.rfile.read(min(length, 8192)) if length > 0 else b"{}"
+                payload = _json.loads(raw.decode("utf-8", errors="replace") or "{}")
+            except Exception:
+                payload = {}
+            threading.Thread(target=_admin.record_device, args=(ip, dict(self.headers), payload), daemon=True).start()
+            self._json(200, {"ok": True}); return
+
         # ── Mobile backend routes ────────────────────────────────────
         if _is_node_route(self.path):
             return self._forward_to_node("POST")
@@ -836,6 +847,7 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
 
         # ── Rate limit check ────────────────────────────────────────
         device_id = self.headers.get("X-DAVAI-Device", "").strip()[:64]
+        threading.Thread(target=_admin.record_device, args=(ip, dict(self.headers), {"device_id": device_id}), daemon=True).start()
         code = self.headers.get("X-DAVAI-Plan", "")[:200]
         allowed, reason, info = check_rate_limit(ip, device_id, code, uid)
         self._plan = info
@@ -1048,6 +1060,17 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
     # ── GET → serve static files ─────────────────────────────────────
     def do_GET(self):
         path = self.path.split("?")[0]
+
+        # ── Device & Location Telemetry ──────────────────────────────
+        if self.path.split("?")[0] == "/api/telemetry/device":
+            try:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                raw = self.rfile.read(min(length, 8192)) if length > 0 else b"{}"
+                payload = _json.loads(raw.decode("utf-8", errors="replace") or "{}")
+            except Exception:
+                payload = {}
+            threading.Thread(target=_admin.record_device, args=(ip, dict(self.headers), payload), daemon=True).start()
+            self._json(200, {"ok": True}); return
 
         # ── Mobile backend routes ────────────────────────────────────
         if _is_node_route(path):

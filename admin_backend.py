@@ -149,11 +149,31 @@ def _init_db(path: str) -> sqlite3.Connection:
             created_at  TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS device_logs (
+            id           TEXT PRIMARY KEY,
+            device_id    TEXT,
+            user_email   TEXT,
+            user_name    TEXT,
+            device_model TEXT,
+            os           TEXT,
+            platform     TEXT,
+            app_version  TEXT,
+            ip           TEXT,
+            country      TEXT,
+            region       TEXT,
+            city         TEXT,
+            user_agent   TEXT,
+            first_seen   TEXT NOT NULL DEFAULT (datetime('now')),
+            last_seen    TEXT NOT NULL DEFAULT (datetime('now')),
+            hits         INTEGER NOT NULL DEFAULT 1
+        );
+
         CREATE INDEX IF NOT EXISTS idx_hw_user      ON homework(user_id);
         CREATE INDEX IF NOT EXISTS idx_hw_due       ON homework(due_date);
         CREATE INDEX IF NOT EXISTS idx_pay_status   ON payments(status);
         CREATE INDEX IF NOT EXISTS idx_codes_code   ON pro_codes(code);
         CREATE INDEX IF NOT EXISTS idx_chat_logs_ts ON chat_logs(created_at);
+        CREATE INDEX IF NOT EXISTS idx_devices_seen ON device_logs(last_seen);
     """)
 
     # Seed default payment settings if empty
@@ -479,6 +499,10 @@ def handle(method: str, path: str, body: dict, token: str) -> tuple:
     if path == "/admin/api/logs" and method == "GET":
         return _logs()
 
+    # Devices & Locations
+    if path == "/admin/api/devices" and method == "GET":
+        return _devices_list(body)
+
     # Change password
     if path == "/admin/api/change-password" and method == "POST":
         return _change_password(admin["id"], body)
@@ -486,6 +510,160 @@ def handle(method: str, path: str, body: dict, token: str) -> tuple:
     return 404, {"message": "Not found"}
 
 # ── Handlers ──────────────────────────────────────────────────────────────────
+
+# ── Device & Location Telemetry ───────────────────────────────────────────────
+
+_GEO_CACHE = {}
+
+def _parse_ua(ua: str):
+    ua = ua or ""
+    low = ua.lower()
+    os_name = "Unknown OS"
+    platform = "Web"
+    model = "Unknown Device"
+
+    if "iphone" in low:
+        platform = "iOS"
+        m = re.search(r"OS (\d+[_\.]\d+)", ua)
+        os_name = "iOS " + m.group(1).replace("_", ".") if m else "iOS"
+        model = "iPhone"
+    elif "ipad" in low:
+        platform = "iOS"
+        m = re.search(r"OS (\d+[_\.]\d+)", ua)
+        os_name = "iPadOS " + m.group(1).replace("_", ".") if m else "iPadOS"
+        model = "iPad"
+    elif "android" in low:
+        platform = "Android"
+        m_os = re.search(r"Android\s+([0-9\.]+)", ua)
+        os_name = "Android " + m_os.group(1) if m_os else "Android"
+        m_dev = re.search(r"Android[^;]*;\s*([^;\)]+?)(?:\s+Build/|\))", ua)
+        model = m_dev.group(1).strip() if m_dev else "Android Phone"
+    elif "macintosh" in low or "mac os x" in low:
+        platform = "Desktop"
+        os_name = "macOS"
+        model = "Mac"
+    elif "windows" in low:
+        platform = "Desktop"
+        os_name = "Windows"
+        model = "Windows PC"
+    elif "linux" in low:
+        platform = "Desktop"
+        os_name = "Linux"
+        model = "Linux PC"
+
+    return model, os_name, platform
+
+def _geo_lookup(ip: str):
+    if not ip or ip in ("127.0.0.1", "::1", "localhost") or ip.startswith(("10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.19.")):
+        return "", "", ""
+    if ip in _GEO_CACHE:
+        return _GEO_CACHE[ip]
+    try:
+        import urllib.request
+        url = f"http://ip-api.com/json/{ip}?fields=status,country,regionName,city"
+        req = urllib.request.Request(url, headers={"User-Agent": "DAVAI-Server/1.0"})
+        with urllib.request.urlopen(req, timeout=2) as resp:
+            d = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if d.get("status") == "success":
+                res = (d.get("country") or "", d.get("regionName") or "", d.get("city") or "")
+                if len(_GEO_CACHE) > 2000:
+                    _GEO_CACHE.clear()
+                _GEO_CACHE[ip] = res
+                return res
+    except Exception:
+        pass
+    return "", "", ""
+
+def record_device(ip: str, headers, payload=None):
+    try:
+        payload = payload if isinstance(payload, dict) else {}
+        ua = (headers.get("User-Agent") or "").strip()[:300]
+        ua_model, ua_os, ua_platform = _parse_ua(ua)
+
+        device_id    = str(payload.get("device_id") or headers.get("X-DAVAI-Device") or "").strip()[:80]
+        device_model = str(payload.get("device_model") or ua_model).strip()[:100]
+        os_name      = str(payload.get("os") or ua_os).strip()[:60]
+        platform     = str(payload.get("platform") or ua_platform).strip()[:30]
+        app_version  = str(payload.get("app_version") or "").strip()[:30]
+        user_email   = str(payload.get("user_email") or "").strip()[:120]
+        user_name    = str(payload.get("user_name") or "").strip()[:80]
+
+        country = (headers.get("CF-IPCountry") or "").strip()
+        city    = (headers.get("CF-IPCity") or "").strip()
+        region  = (headers.get("CF-Region") or "").strip()
+
+        if not city or not country or country == "XX":
+            g_country, g_region, g_city = _geo_lookup(ip)
+            if g_country: country = g_country
+            if g_region and not region: region = g_region
+            if g_city and not city: city = g_city
+
+        key_src = device_id if device_id else f"{ip}|{device_model}|{os_name}"
+        row_id  = hashlib.sha256(key_src.encode()).hexdigest()[:24]
+
+        con = db()
+        existing = con.execute("SELECT id, hits FROM device_logs WHERE id = ?", (row_id,)).fetchone()
+        if existing:
+            con.execute("""
+                UPDATE device_logs
+                SET device_id    = COALESCE(NULLIF(?, ''), device_id),
+                    user_email   = COALESCE(NULLIF(?, ''), user_email),
+                    user_name    = COALESCE(NULLIF(?, ''), user_name),
+                    device_model = COALESCE(NULLIF(?, ''), device_model),
+                    os           = COALESCE(NULLIF(?, ''), os),
+                    platform     = COALESCE(NULLIF(?, ''), platform),
+                    app_version  = COALESCE(NULLIF(?, ''), app_version),
+                    ip           = COALESCE(NULLIF(?, ''), ip),
+                    country      = COALESCE(NULLIF(?, ''), country),
+                    region       = COALESCE(NULLIF(?, ''), region),
+                    city         = COALESCE(NULLIF(?, ''), city),
+                    user_agent   = COALESCE(NULLIF(?, ''), user_agent),
+                    last_seen    = datetime('now'),
+                    hits         = hits + 1
+                WHERE id = ?
+            """, (device_id, user_email, user_name, device_model, os_name, platform, app_version, ip, country, region, city, ua, row_id))
+        else:
+            con.execute("""
+                INSERT INTO device_logs
+                  (id, device_id, user_email, user_name, device_model, os, platform, app_version, ip, country, region, city, user_agent)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (row_id, device_id, user_email, user_name, device_model, os_name, platform, app_version, ip, country, region, city, ua))
+        con.commit()
+    except Exception as e:
+        print(f"[admin] record_device failed: {e}")
+
+def _devices_list(qs):
+    q = str((qs or {}).get("q") or "").strip().lower()
+    con = db()
+    if q:
+        like = f"%{q}%"
+        rows = con.execute("""
+            SELECT * FROM device_logs
+            WHERE lower(COALESCE(device_model,'')) LIKE ?
+               OR lower(COALESCE(os,'')) LIKE ?
+               OR lower(COALESCE(city,'')) LIKE ?
+               OR lower(COALESCE(country,'')) LIKE ?
+               OR lower(COALESCE(user_email,'')) LIKE ?
+               OR lower(COALESCE(user_name,'')) LIKE ?
+               OR lower(COALESCE(ip,'')) LIKE ?
+            ORDER BY last_seen DESC LIMIT 300
+        """, (like, like, like, like, like, like, like)).fetchall()
+    else:
+        rows = con.execute("SELECT * FROM device_logs ORDER BY last_seen DESC LIMIT 300").fetchall()
+
+    devices = [dict(r) for r in rows]
+    cities    = sorted({d["city"] for d in devices if d.get("city")})
+    countries = sorted({d["country"] for d in devices if d.get("country")})
+    mobile_n  = sum(1 for d in devices if (d.get("platform") or "").lower() in ("ios", "android"))
+    return 200, {
+        "devices": devices,
+        "summary": {
+            "total":     len(devices),
+            "cities":    len(cities),
+            "countries": len(countries),
+            "mobile":    mobile_n,
+        },
+    }
 
 def _setup(body):
     if is_setup_done():

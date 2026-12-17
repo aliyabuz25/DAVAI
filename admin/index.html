@@ -210,6 +210,7 @@
   <div class="nav-section">
     <div class="nav-label">System</div>
     <button class="nav-item" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button>
+    <button class="nav-item" onclick="showPage('devices')"><i class="bi bi-phone"></i> Cihazlar & Konum</button>
     <button class="nav-item" onclick="showPage('settings')"><i class="bi bi-gear"></i> Settings</button>
     <button class="nav-item" onclick="showPage('logs')"><i class="bi bi-terminal"></i> Rate Logs</button>
   </div>
@@ -655,6 +656,43 @@
       </div>
     </div>
 
+    <!-- DEVICES & LOCATIONS -->
+    <div class="page" id="page-devices">
+      <div class="row g-3 mb-3">
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-label">Toplam Cihaz</div><div class="stat-val" id="dev-stat-total">0</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-label">Mobil Cihaz</div><div class="stat-val" id="dev-stat-mobile">0</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-label">Farklı Şehir</div><div class="stat-val" id="dev-stat-cities">0</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-label">Farklı Ülke</div><div class="stat-val" id="dev-stat-countries">0</div></div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>Mobil Cihazlar & Giriş Konumları</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="form-ctrl" id="dev-search" placeholder="Cihaz, şehir, ülke, IP ara..." style="width:230px" oninput="loadDevices()"/>
+            <button class="btn-sm-ghost" onclick="loadDevices()"><i class="bi bi-arrow-clockwise"></i> Yenile</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="simple-table">
+            <thead>
+              <tr>
+                <th>Cihaz Modeli / OS</th>
+                <th>Platform</th>
+                <th>Şehir / Ülke</th>
+                <th>IP Adresi</th>
+                <th>Kullanıcı</th>
+                <th>Giriş</th>
+                <th>Son Görülme</th>
+              </tr>
+            </thead>
+            <tbody id="devices-tbody">
+              <tr><td colspan="7" style="text-align:center;color:#71717a;padding:24px">Yükleniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- SETTINGS -->
     <div class="page" id="page-settings">
       <div class="row g-3">
@@ -892,6 +930,7 @@ const PAGE_TITLES = {
   prompts:       'AI Study Coach Prompts',
   chatlogs:      'Live AI Chat Queries',
   site:          'Site Content Editor',
+  devices:       'Cihazlar & Konum',
   settings:      'Settings & System',
   logs:          'Rate Logs',
 };
@@ -921,6 +960,7 @@ function showPage(name) {
     prompts:       loadPrompts,
     chatlogs:      loadChatLogs,
     site:          loadSiteConfig,
+    devices:       loadDevices,
     settings:      loadSettings,
     logs:          loadLogs,
   };
@@ -1436,6 +1476,40 @@ async function fetchAIModels(manual) {
   } catch (e) {
     if (statusEl) statusEl.innerHTML = `<span style="color:#ef4444">Failed to fetch models</span>`;
   }
+}
+
+async function loadDevices() {
+  const q = (document.getElementById('dev-search')?.value || '').trim();
+  const url = '/admin/api/devices' + (q ? ('?q=' + encodeURIComponent(q)) : '');
+  const res = await api('GET', url);
+  if (!res.ok) return;
+  const d = await res.json();
+  const s = d.summary || {};
+  document.getElementById('dev-stat-total').textContent     = s.total || 0;
+  document.getElementById('dev-stat-mobile').textContent    = s.mobile || 0;
+  document.getElementById('dev-stat-cities').textContent    = s.cities || 0;
+  document.getElementById('dev-stat-countries').textContent = s.countries || 0;
+
+  const tbody = document.getElementById('devices-tbody');
+  const rows = d.devices || [];
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#71717a;padding:24px">Henüz cihaz kaydı yok.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const loc = [r.city, r.region, r.country].filter(Boolean).join(', ') || '—';
+    const usr = r.user_name || r.user_email ? `${esc(r.user_name || '')}${r.user_email ? ' <span style="color:#71717a">(' + esc(r.user_email) + ')</span>' : ''}` : '<span style="color:#71717a">Misafir</span>';
+    const badgeColor = r.platform === 'iOS' ? '#38bdf8' : (r.platform === 'Android' ? '#22c55e' : '#a1a1aa');
+    return `<tr>
+      <td><strong>${esc(r.device_model || 'Unknown')}</strong><div style="font-size:.72rem;color:#71717a">${esc(r.os || '')}</div></td>
+      <td><span style="color:${badgeColor};font-weight:600">${esc(r.platform || 'Web')}</span></td>
+      <td>${esc(loc)}</td>
+      <td style="font-family:monospace;font-size:.78rem">${esc(r.ip || '—')}</td>
+      <td>${usr}</td>
+      <td>${r.hits || 1}</td>
+      <td style="font-size:.78rem;color:#a1a1aa">${esc(r.last_seen || '')}</td>
+    </tr>`;
+  }).join('');
 }
 
 // ── Settings Loader ───────────────────────────────────────────
