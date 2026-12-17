@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-bs-theme="dark">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -24,30 +24,31 @@
   *, *::before, *::after { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:.875rem; }
 
-  /* ── Sidebar ─────────────────────────────────── */
-  #sidebar {
-    position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w);
-    background:var(--surface); border-right:1px solid rgba(255,255,255,0.06);
-    display:flex; flex-direction:column; z-index:100; overflow-y:auto;
+  /* ── Sidebar (Bootstrap 5 Offcanvas + Nav Pills) ─ */
+  #sidebar.offcanvas-lg {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid rgba(255,255,255,0.08);
   }
-  .sidebar-brand { padding:20px 18px 16px; }
-  .sidebar-brand .wordmark { font-size:.9rem; font-weight:800; letter-spacing:.18em; color:var(--text); display:flex; align-items:center; gap:8px; }
-  .sidebar-brand .sub { font-size:.68rem; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:.05em; }
-  .nav-section { padding:14px 10px 4px; }
-  .nav-label { font-size:.62rem; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; padding:0 8px; margin-bottom:4px; }
-  .nav-item {
-    display:flex; align-items:center; gap:10px;
-    padding:8px 10px; border-radius:7px; cursor:pointer;
-    color:var(--muted2); font-size:.82rem; font-weight:500;
-    transition:all .12s; margin-bottom:2px; border:none; background:none; width:100%; text-align:left;
+  @media (min-width: 992px) {
+    #sidebar.offcanvas-lg {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+    #main { margin-left: var(--sidebar-w); }
   }
-  .nav-item:hover { background:var(--surface2); color:#fff; }
-  .nav-item.active { background:var(--surface3); color:#fff; font-weight:600; }
-  .nav-item i { font-size:.95rem; width:18px; text-align:center; }
-  .sidebar-footer { margin-top:auto; padding:16px 10px; border-top:1px solid rgba(255,255,255,0.06); }
+  #sidebar .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 7px;
+    color: var(--muted2); font-size: .83rem; font-weight: 500;
+    text-align: left; width: 100%; border: none; background: transparent;
+  }
+  #sidebar .nav-link:hover { background: var(--surface2); color: #fff; }
+  #sidebar .nav-link.active { background: var(--surface3); color: #fff; font-weight: 600; }
+  #sidebar .nav-link i { font-size: .95rem; width: 18px; text-align: center; }
 
   /* ── Main ──────────────────────────────────────── */
-  #main { margin-left:var(--sidebar-w); min-height:100vh; display:flex; flex-direction:column; }
+  #main { min-height:100vh; display:flex; flex-direction:column; }
   .topbar {
     height:54px; background:var(--bg); border-bottom:1px solid rgba(255,255,255,0.06);
     display:flex; align-items:center; justify-content:space-between;
@@ -166,42 +167,52 @@
 </head>
 <body>
 
-<!-- Sidebar -->
-<div id="sidebar">
-  <div class="sidebar-brand">
-    <div class="wordmark">
-      <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius: 5px; object-fit: contain;">
+<!-- Sidebar (Bootstrap 5 Offcanvas + Nav Pills) -->
+<aside id="sidebar" class="offcanvas-lg offcanvas-start d-flex flex-column" tabindex="-1" aria-label="Sidebar Navigation">
+  <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom border-secondary-subtle">
+    <div class="d-flex align-items-center gap-2 fw-bold text-white" style="letter-spacing:.14em;font-size:.9rem">
+      <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius:5px;object-fit:contain">
       DAVAI
     </div>
+    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
   </div>
 
-  <div class="nav-section">
-    <button class="nav-item active" onclick="showPage('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</button>
-    <button class="nav-item" onclick="showPage('users')"><i class="bi bi-people"></i> Students / Users</button>
-    <button class="nav-item" onclick="showPage('homework')"><i class="bi bi-journal-check"></i> Homework</button>
-    <button class="nav-item" onclick="showPage('payments')"><i class="bi bi-credit-card"></i> Payments</button>
-    <button class="nav-item" onclick="showPage('codes')"><i class="bi bi-key"></i> Promo Codes</button>
-    <button class="nav-item" onclick="showPage('announcements')"><i class="bi bi-megaphone"></i> Announcements</button>
-  </div>
+  <div class="offcanvas-body d-flex flex-column p-2 flex-grow-1 overflow-y-auto">
+    <ul class="nav nav-pills flex-column gap-1 mb-2">
+      <li class="nav-item"><button class="nav-link active" onclick="showPage('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('users')"><i class="bi bi-people"></i> Students / Users</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('homework')"><i class="bi bi-journal-check"></i> Homework</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('payments')"><i class="bi bi-credit-card"></i> Payments</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('codes')"><i class="bi bi-key"></i> Promo Codes</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('announcements')"><i class="bi bi-megaphone"></i> Announcements</button></li>
+    </ul>
 
-  <div class="nav-section" style="border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:6px">
-    <button class="nav-item" onclick="showPage('prompts')"><i class="bi bi-chat-square-quote"></i> Coach Prompts</button>
-    <button class="nav-item" onclick="showPage('chatlogs')"><i class="bi bi-robot"></i> AI Chat Logs</button>
-    <button class="nav-item" onclick="showPage('devices')"><i class="bi bi-phone"></i> Cihazlar & Konum</button>
-    <button class="nav-item" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button>
-    <button class="nav-item" onclick="showPage('settings')"><i class="bi bi-gear"></i> Settings</button>
-    <button class="nav-item" onclick="showPage('logs')"><i class="bi bi-terminal"></i> Rate Logs</button>
-  </div>
+    <hr class="border-secondary-subtle my-2">
 
-  <div class="sidebar-footer">
-    <button class="nav-item" onclick="doLogout()"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+    <ul class="nav nav-pills flex-column gap-1">
+      <li class="nav-item"><button class="nav-link" onclick="showPage('prompts')"><i class="bi bi-chat-square-quote"></i> Coach Prompts</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('chatlogs')"><i class="bi bi-robot"></i> AI Chat Logs</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('devices')"><i class="bi bi-phone"></i> Cihazlar & Konum</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('settings')"><i class="bi bi-gear"></i> Settings</button></li>
+      <li class="nav-item"><button class="nav-link" onclick="showPage('logs')"><i class="bi bi-terminal"></i> Rate Logs</button></li>
+    </ul>
+
+    <div class="mt-auto pt-3 border-top border-secondary-subtle">
+      <button class="nav-link text-danger-emphasis" onclick="doLogout()"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+    </div>
   </div>
-</div>
+</aside>
 
 <!-- Main -->
 <div id="main">
   <div class="topbar">
-    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+    </div>
     <div class="topbar-right">
       <span style="font-size:.78rem;color:#888" id="admin-username">admin</span>
       <div class="avatar" id="admin-avatar">A</div>
@@ -902,16 +913,22 @@ const PAGE_TITLES = {
 
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('#sidebar .nav-link').forEach(n => n.classList.remove('active'));
 
   const pEl = document.getElementById('page-' + name);
   if (pEl) pEl.classList.add('active');
 
-  document.querySelectorAll('.nav-item').forEach(n => {
-    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(name)) {
+  document.querySelectorAll('#sidebar .nav-link').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'")) {
       n.classList.add('active');
     }
   });
+
+  const sb = document.getElementById('sidebar');
+  if (sb && window.bootstrap) {
+    const oc = bootstrap.Offcanvas.getInstance(sb);
+    if (oc) oc.hide();
+  }
 
   document.getElementById('topbar-title').textContent = PAGE_TITLES[name] || name;
 
