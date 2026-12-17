@@ -27,12 +27,11 @@
   /* ── Sidebar ─────────────────────────────────── */
   #sidebar {
     position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w);
-    background:var(--surface); border-right:1px solid var(--border);
+    background:var(--surface); border-right:1px solid rgba(255,255,255,0.06);
     display:flex; flex-direction:column; z-index:100; overflow-y:auto;
   }
-  .sidebar-brand { padding:20px 18px 16px; border-bottom:1px solid var(--border); }
+  .sidebar-brand { padding:20px 18px 16px; }
   .sidebar-brand .wordmark { font-size:.9rem; font-weight:800; letter-spacing:.18em; color:var(--text); display:flex; align-items:center; gap:8px; }
-  .sidebar-brand .wordmark .dot { width:8px; height:8px; border-radius:50%; background:#22c55e; }
   .sidebar-brand .sub { font-size:.68rem; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:.05em; }
   .nav-section { padding:14px 10px 4px; }
   .nav-label { font-size:.62rem; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; padding:0 8px; margin-bottom:4px; }
@@ -45,41 +44,37 @@
   .nav-item:hover { background:var(--surface2); color:var(--text); }
   .nav-item.active { background:var(--surface3); color:var(--text); font-weight:600; }
   .nav-item i { font-size:.95rem; width:18px; text-align:center; }
-  .sidebar-footer { margin-top:auto; padding:16px 10px; border-top:1px solid var(--border); }
+  .sidebar-footer { margin-top:auto; padding:16px 10px; border-top:1px solid rgba(255,255,255,0.06); }
 
   /* ── Main ──────────────────────────────────────── */
   #main { margin-left:var(--sidebar-w); min-height:100vh; display:flex; flex-direction:column; }
   .topbar {
-    height:54px; background:var(--surface); border-bottom:1px solid var(--border);
+    height:54px; background:var(--bg); border-bottom:1px solid rgba(255,255,255,0.06);
     display:flex; align-items:center; justify-content:space-between;
-    padding:0 24px; position:sticky; top:0; z-index:50;
+    padding:0 28px; position:sticky; top:0; z-index:50;
   }
   .topbar-title { font-size:.95rem; font-weight:600; }
-  .topbar-right { display:flex; align-items:center; gap:14px; }
-  .status-badge { display:inline-flex; align-items:center; gap:6px; font-size:.72rem; padding:3px 10px; border-radius:99px; background:var(--surface2); border:1px solid var(--border); }
-  .status-badge .dot { width:7px; height:7px; border-radius:50%; }
-  .status-badge.online .dot { background:#22c55e; }
-  .status-badge.offline .dot { background:#ef4444; }
-  .avatar { width:32px; height:32px; border-radius:50%; background:var(--surface3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; }
-  .content { padding:24px; flex:1; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; }
+  .content { padding:24px 28px; flex:1; }
 
-  /* ── Stat cards ─────────────────────────────────── */
-  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; position:relative; overflow:hidden; }
-  .stat-card .val { font-size:1.6rem; font-weight:700; letter-spacing:-.04em; line-height:1; }
-  .stat-card .label { font-size:.72rem; color:var(--muted2); margin-top:6px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
-  .stat-card .icon-watermark { position:absolute; right:14px; bottom:10px; font-size:2rem; opacity:.07; pointer-events:none; }
+  /* ── Stat items (flat, no heavy cards/borders) ──── */
+  .stat-card { background:transparent; border:none; border-left:2px solid rgba(255,255,255,0.08); border-radius:0; padding:6px 16px; position:relative; }
+  .stat-card .val, .stat-card .stat-val { font-size:1.55rem; font-weight:700; letter-spacing:-.04em; line-height:1.1; }
+  .stat-card .label, .stat-card .stat-label { font-size:.7rem; color:var(--muted2); margin-top:5px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+  .stat-card .icon-watermark { display:none; }
 
-  /* ── Section card ───────────────────────────────── */
-  .section-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:24px; }
-  .section-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:10px; }
+  /* ── Section blocks (clean, borderless) ─────────── */
+  .section-card { background:transparent; border:none; border-radius:0; overflow:visible; margin-bottom:28px; }
+  .section-head { display:flex; align-items:center; justify-content:space-between; padding:8px 0 12px; border-bottom:1px solid rgba(255,255,255,0.07); flex-wrap:wrap; gap:10px; }
   .section-head h2 { font-size:.88rem; font-weight:600; margin:0; }
 
   /* ── Simple tables ──────────────────────────────── */
   .simple-table { width:100%; border-collapse:collapse; }
-  .simple-table th { font-size:.68rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; padding:10px 16px; border-bottom:1px solid var(--border); text-align:left; background:var(--surface); }
-  .simple-table td { padding:11px 16px; border-bottom:1px solid var(--border); font-size:.82rem; vertical-align:middle; }
+  .simple-table th { font-size:.68rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.07); text-align:left; background:transparent; }
+  .simple-table td { padding:11px 12px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:.82rem; vertical-align:middle; }
   .simple-table tr:last-child td { border-bottom:none; }
-  .simple-table tr:hover td { background:var(--surface2); }
+  .simple-table tr:hover td { background:rgba(255,255,255,0.02); }
 
   /* ── DataTables dark theme ──────────────────────── */
   html.dark {
@@ -182,9 +177,9 @@
   <div class="sidebar-brand">
     <div class="wordmark">
       <img src="/assets/logo.png" alt="DAVAI" width="24" height="24" style="border-radius: 5px; object-fit: contain;">
-      DAVAI <div class="dot" title="System Active"></div>
+      DAVAI
     </div>
-    <div class="sub">Unified Admin & App Backend</div>
+    <div class="sub">Admin</div>
   </div>
 
   <div class="nav-section">
@@ -225,9 +220,6 @@
   <div class="topbar">
     <span class="topbar-title" id="topbar-title">Dashboard</span>
     <div class="topbar-right">
-      <div class="status-badge" id="top-backend-status">
-        <div class="dot"></div> <span id="top-backend-label">Mobile Backend :3000</span>
-      </div>
       <span style="font-size:.78rem;color:#888" id="admin-username">admin</span>
       <div class="avatar" id="admin-avatar">A</div>
     </div>
@@ -984,17 +976,6 @@ async function loadDashboard() {
 
   document.getElementById('dash-db-path').textContent       = (d.db_path||'davai.db').split('/').slice(-3).join('/');
   document.getElementById('dash-db-size').textContent       = (d.db_size_kb || 0) + ' KB';
-
-  // Backend indicator
-  const bBadge = document.getElementById('top-backend-status');
-  const bLabel = document.getElementById('top-backend-label');
-  if (d.backend && d.backend.online) {
-    bBadge.className = 'status-badge online';
-    bLabel.textContent = 'App Backend Online (:3000)';
-  } else {
-    bBadge.className = 'status-badge offline';
-    bLabel.textContent = 'App Backend Offline (:3000)';
-  }
 
   // Recent Users
   const ru = document.getElementById('dash-recent-users');
