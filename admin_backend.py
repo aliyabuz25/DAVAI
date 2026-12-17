@@ -915,6 +915,7 @@ AI_DEFAULTS = {
 
 DEFAULT_MODELS = [
     {"id": "davai",               "label": "DAVAI Model Router — default"},
+    {"id": "codex/gpt-6-luna",    "label": "Codex GPT-6 Luna"},
     {"id": "claude-sonnet-5",     "label": "Claude Sonnet 5 — recommended"},
     {"id": "claude-sonnet-5-5",   "label": "Claude Sonnet 5.5 — deep thinking"},
     {"id": "claude-opus-5-5",     "label": "Claude Opus 5.5 — most powerful"},
