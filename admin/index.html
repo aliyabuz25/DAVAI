@@ -70,7 +70,7 @@
   #sidebar .sh-nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .85; }
 
   /* ── Main ──────────────────────────────────────── */
-  #main.page-wrapper { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+  #main.page-wrapper { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; width: 100%; overflow-x: hidden; }
   .topbar {
     height:54px; background:rgba(9,9,11,0.85); backdrop-filter:blur(10px);
     border-bottom:1px solid rgba(255,255,255,0.07);
@@ -81,6 +81,12 @@
   .topbar-right { display:flex; align-items:center; gap:12px; }
   .avatar { width:28px; height:28px; border-radius:50%; background:#27272a; border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:600; color:#fafafa; }
   .content { padding:24px 28px; flex:1; max-width:1440px; width:100%; }
+  @media (max-width:767px) {
+    .topbar { padding:0 16px; }
+    .content { padding:16px; }
+  }
+  #sidebar-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(2px); z-index:110; }
+  #sidebar-backdrop.open { display:block; }
 
   /* ── Stat items (shadcn/ui KPI strip) ──────────── */
   .stat-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:14px 16px; position:relative; }
@@ -106,7 +112,7 @@
     --dt-row-hover: 255,255,255;
     --dt-row-stripe: 255,255,255;
   }
-  div.dt-container { padding:0; background:transparent; }
+  div.dt-container { padding:0; background:transparent; width:100%; overflow-x:auto; }
   div.dt-container .dt-search label,
   div.dt-container .dt-length label { color:#a1a1aa; font-size:.76rem; gap:8px; display:flex; align-items:center; }
   div.dt-container .dt-search input,
@@ -117,7 +123,7 @@
   }
   div.dt-container .dt-search input:focus { border-color:rgba(255,255,255,.35) !important; box-shadow:0 0 0 2px rgba(255,255,255,.08); }
   div.dt-container .dt-layout-row {
-    display:flex; align-items:center; justify-content:space-between;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
     padding:12px 18px; border-bottom:1px solid rgba(255,255,255,.06); background:transparent;
   }
   div.dt-container .dt-layout-row:last-child { border-bottom:none; border-top:1px solid rgba(255,255,255,.06); }
@@ -172,13 +178,27 @@
   select.form-ctrl option { background:#18181b; color:#fafafa; }
   textarea.form-ctrl { resize:vertical; }
 
-  /* ── Modal (shadcn/ui Dialog) ───────────────────── */
-  .modal-backdrop-custom { position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(4px); z-index:200; display:none; align-items:center; justify-content:center; padding:16px; }
-  .modal-backdrop-custom.open { display:flex; }
-  .modal-box { background:#111114; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:24px; width:100%; max-width:460px; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.7); }
-  .modal-box h3 { font-size:.95rem; font-weight:600; margin:0 0 18px; color:#fafafa; }
+  /* ── Offcanvas Drawers (replaces modals) ─────────── */
+  .modal-backdrop-custom {
+    position:fixed; inset:0; background:rgba(0,0,0,.68); backdrop-filter:blur(3px);
+    z-index:200; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility .22s ease;
+  }
+  .modal-backdrop-custom.open { opacity:1; visibility:visible; }
+  .modal-box {
+    position:fixed; top:0; right:0; bottom:0;
+    background:#111114; border-left:1px solid rgba(255,255,255,.1);
+    padding:24px; width:100%; max-width:420px; overflow-y:auto;
+    box-shadow:-20px 0 60px rgba(0,0,0,.65);
+    transform:translateX(100%); transition:transform .24s cubic-bezier(.16,1,.3,1);
+    display:flex; flex-direction:column;
+  }
+  .modal-backdrop-custom.open .modal-box { transform:translateX(0); }
+  .modal-box h3 { font-size:.95rem; font-weight:600; margin:0; color:#fafafa; }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; margin-bottom:18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .drawer-close { background:transparent; border:none; color:#a1a1aa; cursor:pointer; padding:4px; border-radius:6px; display:inline-flex; }
+  .drawer-close:hover { background:rgba(255,255,255,.08); color:#fff; }
   .modal-label  { font-size:.7rem; font-weight:600; color:#a1a1aa; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; display:block; }
-  .modal-footer { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+  .modal-footer { display:flex; gap:8px; justify-content:flex-end; margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,.07); }
 
   /* ── Pages (scoped so Tabler .page wrapper works) ─ */
   .content > .page { display:none; }
@@ -193,6 +213,7 @@
 <body>
 
 <div class="page">
+<div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
 <!-- Sidebar (shadcn/ui + Tailwind + Lucide) -->
 <aside id="sidebar">
   <div class="flex items-center justify-between px-4 h-[54px] border-b border-white/[0.07]">
@@ -817,10 +838,13 @@
 </div>
 </div>
 
-<!-- Modal: Add/Edit User -->
+<!-- Offcanvas: Add/Edit User -->
 <div class="modal-backdrop-custom" id="user-modal">
   <div class="modal-box">
-    <h3 id="user-modal-title">Student Profile</h3>
+    <div class="drawer-head">
+      <h3 id="user-modal-title">Student Profile</h3>
+      <button type="button" class="drawer-close" onclick="closeModal('user-modal')"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
     <input type="hidden" id="edit-user-id"/>
     <div class="mb-3"><label class="modal-label">Full Name</label><input class="form-ctrl" id="edit-name"/></div>
     <div class="mb-3"><label class="modal-label">Email Address</label><input class="form-ctrl" id="edit-email" type="email"/></div>
@@ -852,10 +876,13 @@
   </div>
 </div>
 
-<!-- Modal: Generate Pro Codes -->
+<!-- Offcanvas: Generate Pro Codes -->
 <div class="modal-backdrop-custom" id="code-modal">
   <div class="modal-box">
-    <h3>Generate Pro Activation Codes</h3>
+    <div class="drawer-head">
+      <h3>Generate Pro Activation Codes</h3>
+      <button type="button" class="drawer-close" onclick="closeModal('code-modal')"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
     <div class="mb-3">
       <label class="modal-label">Plan</label>
       <select class="form-ctrl" id="code-plan">
@@ -939,7 +966,9 @@ const PAGE_TITLES = {
 
 function toggleMobileSidebar(open) {
   const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
   if (sb) sb.classList.toggle('open', open);
+  if (bd) bd.classList.toggle('open', open);
 }
 
 function showPage(name) {
