@@ -78,78 +78,72 @@
 
   /* ── DataTables dark theme ──────────────────────── */
   html.dark {
-    --dt-html-background: #0e0e11;
-    --dt-row-hover: 24,24,27;
-    --dt-row-stripe: 24,24,27;
+    --dt-html-background: transparent;
+    --dt-row-hover: 255,255,255;
+    --dt-row-stripe: 255,255,255;
   }
-  div.dt-container { padding:0; background:var(--surface); }
+  div.dt-container { padding:0; background:transparent; }
   div.dt-container .dt-search label,
   div.dt-container .dt-length label { color:var(--muted2); font-size:.78rem; gap:6px; display:flex; align-items:center; }
   div.dt-container .dt-search input,
   div.dt-container .dt-length select {
-    background:var(--surface2) !important; border:1px solid var(--border) !important;
-    color:#fff !important; border-radius:7px; padding:5px 10px;
+    background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.1) !important;
+    color:#fff !important; border-radius:6px; padding:5px 10px;
     font-size:.78rem; outline:none; font-family:inherit;
   }
   div.dt-container .dt-layout-row {
     display:flex; align-items:center; justify-content:space-between;
-    padding:10px 16px; border-bottom:1px solid var(--border); background:var(--surface);
+    padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06); background:transparent;
   }
-  div.dt-container .dt-layout-row:last-child { border-bottom:none; border-top:1px solid var(--border); }
+  div.dt-container .dt-layout-row:last-child { border-bottom:none; border-top:1px solid rgba(255,255,255,.06); }
   table.dataTable { border-collapse:collapse !important; width:100% !important; margin:0 !important; }
   table.dataTable thead > tr > th {
     font-size:.68rem; font-weight:600; color:var(--muted);
     text-transform:uppercase; letter-spacing:.06em;
-    padding:10px 16px !important; border-bottom:1px solid var(--border) !important;
-    background:var(--surface); white-space:nowrap;
+    padding:10px 12px !important; border-bottom:1px solid rgba(255,255,255,.07) !important;
+    background:transparent; white-space:nowrap;
   }
   table.dataTable > tbody > tr > td {
-    padding:10px 16px !important; border-bottom:1px solid var(--border) !important;
+    padding:10px 12px !important; border-bottom:1px solid rgba(255,255,255,.05) !important;
     font-size:.82rem; vertical-align:middle; color:var(--text); background:transparent;
   }
-  table.dataTable > tbody > tr:hover > td { background:var(--surface2) !important; }
+  table.dataTable > tbody > tr:hover > td { background:rgba(255,255,255,.02) !important; }
   div.dt-container .dt-info { color:var(--muted); font-size:.74rem; }
   div.dt-container .dt-paging .dt-paging-button {
-    background:transparent; border:1px solid var(--border) !important;
+    background:transparent; border:1px solid rgba(255,255,255,.1) !important;
     color:var(--muted2) !important; border-radius:6px; font-size:.74rem;
     padding:3px 10px; margin:0 2px; cursor:pointer;
   }
   div.dt-container .dt-paging .dt-paging-button.current { background:var(--surface3) !important; color:#fff !important; }
 
-  /* ── Badges ────────────────────────────────────── */
-  .badge-pill    { display:inline-block; padding:2px 9px; border-radius:99px; font-size:.68rem; font-weight:600; letter-spacing:.02em; }
-  .badge-free    { background:rgba(255,255,255,.07); color:#aaa; }
-  .badge-pro     { background:rgba(59,130,246,.15); color:#60a5fa; font-weight:700; }
-  .badge-pro_max { background:rgba(168,85,247,.20); color:#c084fc; font-weight:700; border:1px solid rgba(168,85,247,.3); }
-  .badge-pending { background:rgba(245,158,11,.15);  color:#fbbf24; }
-  .badge-approved{ background:rgba(34,197,94,.15);   color:#4ade80; }
-  .badge-rejected{ background:rgba(239,68,68,.15);   color:#f87171; }
-  .badge-done    { background:rgba(34,197,94,.15);   color:#4ade80; }
-  .badge-in_progress { background:rgba(59,130,246,.15); color:#60a5fa; }
-  .badge-high    { background:rgba(239,68,68,.15);   color:#f87171; }
-  .badge-medium  { background:rgba(245,158,11,.15);  color:#fbbf24; }
-  .badge-low     { background:rgba(255,255,255,.07); color:#aaa; }
-  .badge-app     { background:rgba(34,197,94,.12);   color:#34d399; }
-  .badge-web     { background:rgba(59,130,246,.12);  color:#60a5fa; }
-  .badge-ib      { background:rgba(14,165,233,.15);  color:#38bdf8; }
-  .badge-ielts   { background:rgba(236,72,153,.15);  color:#f472b6; }
-  .badge-tok     { background:rgba(234,179,8,.15);   color:#facc15; }
-  .badge-ee      { background:rgba(168,85,247,.15);  color:#c084fc; }
-  .badge-general { background:rgba(255,255,255,.08); color:#ddd; }
+  /* ── Badges (minimal text tags) ────────────────── */
+  .badge-pill    { display:inline-block; padding:2px 7px; border-radius:4px; font-size:.7rem; font-weight:500; background:rgba(255,255,255,.05); color:#a1a1aa; }
+  .badge-free    { color:#a1a1aa; }
+  .badge-pro     { color:#93c5fd; font-weight:600; }
+  .badge-pro_max { color:#d8b4fe; font-weight:600; }
+  .badge-pending { color:#fcd34d; }
+  .badge-approved,.badge-done,.badge-app { color:#86efac; }
+  .badge-rejected,.badge-high { color:#fca5a5; }
+  .badge-in_progress,.badge-web,.badge-ib { color:#93c5fd; }
+  .badge-medium  { color:#fcd34d; }
+  .badge-low,.badge-general { color:#a1a1aa; }
+  .badge-ielts   { color:#f9a8d4; }
+  .badge-tok     { color:#fde047; }
+  .badge-ee      { color:#d8b4fe; }
 
   /* ── Buttons ───────────────────────────────────── */
-  .btn-sm-white { background:#fff; color:#000; border:none; border-radius:6px; padding:5px 12px; font-size:.75rem; font-weight:700; cursor:pointer; transition:opacity .15s; white-space:nowrap; }
+  .btn-sm-white { background:#fff; color:#000; border:none; border-radius:6px; padding:6px 13px; font-size:.76rem; font-weight:600; cursor:pointer; transition:opacity .15s; white-space:nowrap; }
   .btn-sm-white:hover { opacity:.85; }
-  .btn-sm-red   { background:rgba(239,68,68,.12); color:#f87171; border:1px solid rgba(239,68,68,.25); border-radius:6px; padding:4px 10px; font-size:.72rem; font-weight:600; cursor:pointer; white-space:nowrap; }
-  .btn-sm-red:hover { background:rgba(239,68,68,.22); }
-  .btn-sm-ghost { background:none; color:#a1a1aa; border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:.72rem; cursor:pointer; white-space:nowrap; }
-  .btn-sm-ghost:hover { color:#fff; border-color:#555; }
+  .btn-sm-red   { background:transparent; color:#f87171; border:1px solid rgba(239,68,68,.25); border-radius:6px; padding:4px 10px; font-size:.72rem; font-weight:500; cursor:pointer; white-space:nowrap; }
+  .btn-sm-red:hover { background:rgba(239,68,68,.12); }
+  .btn-sm-ghost { background:none; color:#a1a1aa; border:1px solid rgba(255,255,255,.1); border-radius:6px; padding:5px 11px; font-size:.74rem; cursor:pointer; white-space:nowrap; }
+  .btn-sm-ghost:hover { color:#fff; border-color:rgba(255,255,255,.25); }
   .action-cell  { display:flex; gap:6px; align-items:center; }
 
   /* ── Form elements ─────────────────────────────── */
-  .form-ctrl { background:var(--surface2); border:1px solid var(--border); color:#fff; border-radius:7px; padding:7px 11px; font-size:.82rem; outline:none; transition:border-color .15s; width:100%; font-family:inherit; }
-  .form-ctrl:focus { border-color:#555; }
-  select.form-ctrl option { background:var(--surface2); }
+  .form-ctrl { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); color:#fff; border-radius:6px; padding:7px 11px; font-size:.82rem; outline:none; transition:border-color .15s; width:100%; font-family:inherit; }
+  .form-ctrl:focus { border-color:rgba(255,255,255,.3); }
+  select.form-ctrl option { background:#18181b; }
   textarea.form-ctrl { resize:vertical; }
 
   /* ── Modal ─────────────────────────────────────── */
@@ -176,36 +170,25 @@
 <div id="sidebar">
   <div class="sidebar-brand">
     <div class="wordmark">
-      <img src="/assets/logo.png" alt="DAVAI" width="24" height="24" style="border-radius: 5px; object-fit: contain;">
+      <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius: 5px; object-fit: contain;">
       DAVAI
     </div>
-    <div class="sub">Admin</div>
   </div>
 
   <div class="nav-section">
-    <div class="nav-label">Overview</div>
     <button class="nav-item active" onclick="showPage('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</button>
-  </div>
-
-  <div class="nav-section">
-    <div class="nav-label">Student & Mobile App</div>
     <button class="nav-item" onclick="showPage('users')"><i class="bi bi-people"></i> Students / Users</button>
-    <button class="nav-item" onclick="showPage('homework')"><i class="bi bi-journal-check"></i> Homework Tracker</button>
-    <button class="nav-item" onclick="showPage('payments')"><i class="bi bi-credit-card"></i> Payments & Bank</button>
-    <button class="nav-item" onclick="showPage('codes')"><i class="bi bi-key"></i> Pro Promo Codes</button>
-    <button class="nav-item" onclick="showPage('announcements')"><i class="bi bi-megaphone"></i> App Announcements</button>
+    <button class="nav-item" onclick="showPage('homework')"><i class="bi bi-journal-check"></i> Homework</button>
+    <button class="nav-item" onclick="showPage('payments')"><i class="bi bi-credit-card"></i> Payments</button>
+    <button class="nav-item" onclick="showPage('codes')"><i class="bi bi-key"></i> Promo Codes</button>
+    <button class="nav-item" onclick="showPage('announcements')"><i class="bi bi-megaphone"></i> Announcements</button>
   </div>
 
-  <div class="nav-section">
-    <div class="nav-label">AI Study Coach</div>
+  <div class="nav-section" style="border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:6px">
     <button class="nav-item" onclick="showPage('prompts')"><i class="bi bi-chat-square-quote"></i> Coach Prompts</button>
-    <button class="nav-item" onclick="showPage('chatlogs')"><i class="bi bi-robot"></i> AI Chat Queries</button>
-  </div>
-
-  <div class="nav-section">
-    <div class="nav-label">System</div>
-    <button class="nav-item" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button>
+    <button class="nav-item" onclick="showPage('chatlogs')"><i class="bi bi-robot"></i> AI Chat Logs</button>
     <button class="nav-item" onclick="showPage('devices')"><i class="bi bi-phone"></i> Cihazlar & Konum</button>
+    <button class="nav-item" onclick="showPage('site')"><i class="bi bi-palette"></i> Site Editor</button>
     <button class="nav-item" onclick="showPage('settings')"><i class="bi bi-gear"></i> Settings</button>
     <button class="nav-item" onclick="showPage('logs')"><i class="bi bi-terminal"></i> Rate Logs</button>
   </div>
@@ -229,62 +212,52 @@
 
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
-      <!-- 6 Metrics Row -->
       <div class="row g-3 mb-4">
         <div class="col-6 col-md-2">
           <div class="stat-card">
             <div class="val" id="s-total-users">—</div>
             <div class="label">Total Students</div>
-            <i class="bi bi-people icon-watermark"></i>
           </div>
         </div>
         <div class="col-6 col-md-2">
           <div class="stat-card">
-            <div class="val" id="s-pro-users" style="color:#60a5fa">—</div>
-            <div class="label">Pro Subscriptions</div>
-            <i class="bi bi-star icon-watermark"></i>
+            <div class="val" id="s-pro-users">—</div>
+            <div class="label">Pro Users</div>
           </div>
         </div>
         <div class="col-6 col-md-2">
           <div class="stat-card">
-            <div class="val" id="s-pending-payments" style="color:#fbbf24">—</div>
-            <div class="label">Pending Payments</div>
-            <i class="bi bi-credit-card icon-watermark"></i>
+            <div class="val" id="s-pending-payments">—</div>
+            <div class="label">Pending Pay</div>
           </div>
         </div>
         <div class="col-6 col-md-2">
           <div class="stat-card">
             <div class="val" id="s-total-homework">—</div>
-            <div class="label">Homework Tasks</div>
-            <i class="bi bi-journal-check icon-watermark"></i>
+            <div class="label">Homework</div>
           </div>
         </div>
         <div class="col-6 col-md-2">
           <div class="stat-card">
-            <div class="val" id="s-total-chats" style="color:#a78bfa">—</div>
-            <div class="label">AI Chat Queries</div>
-            <i class="bi bi-chat-dots icon-watermark"></i>
+            <div class="val" id="s-total-chats">—</div>
+            <div class="label">AI Queries</div>
           </div>
         </div>
         <div class="col-6 col-md-2">
           <div class="stat-card">
-            <div class="val" id="s-active-codes" style="color:#34d399">—</div>
-            <div class="label">Active Pro Codes</div>
-            <i class="bi bi-key icon-watermark"></i>
+            <div class="val" id="s-active-codes">—</div>
+            <div class="label">Pro Codes</div>
           </div>
         </div>
       </div>
 
-      <!-- Quick Info Bar -->
-      <div class="section-card p-3 mb-4" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div style="display:flex;align-items:center;gap:18px;font-size:.8rem">
-          <div><span style="color:#71717a">Database:</span> <span id="dash-db-path" style="font-family:monospace;color:#a1a1aa">davai.db</span> (<span id="dash-db-size">0 KB</span>)</div>
-          <div><span style="color:#71717a">Today's Signups:</span> <strong id="s-today-signups">0</strong></div>
-          <div><span style="color:#71717a">Overdue Tasks:</span> <strong id="s-overdue-hw" style="color:#f87171">0</strong></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 0 20px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:24px;font-size:.78rem;color:#71717a">
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <span>DB: <span id="dash-db-path" style="font-family:monospace;color:#a1a1aa">davai.db</span> (<span id="dash-db-size">0 KB</span>)</span>
+          <span>Today: <strong id="s-today-signups" style="color:#e4e4e7">0</strong></span>
+          <span>Overdue: <strong id="s-overdue-hw" style="color:#f87171">0</strong></span>
         </div>
-        <div style="display:flex;gap:8px">
-          <button class="btn-sm-ghost" onclick="loadDashboard()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-        </div>
+        <button class="btn-sm-ghost" onclick="loadDashboard()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
       </div>
 
       <div class="row g-3">
