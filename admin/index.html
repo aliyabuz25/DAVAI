@@ -4,10 +4,14 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>DAVAI Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { darkMode: 'class', corePlugins: { preflight: false } };
+</script>
 <style>
   :root {
     --sidebar-w: 240px;
@@ -23,16 +27,32 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:.875rem; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:.875rem; -webkit-font-smoothing:antialiased; }
 
-  /* ── Sidebar (Tabler Vertical Navbar) ──────────── */
-  .navbar-vertical.navbar-expand-lg {
-    --tblr-navbar-bg: var(--surface);
-    --tblr-navbar-border-color: rgba(255,255,255,0.08);
+  /* ── shadcn/ui + Tailwind Sidebar ─────────────── */
+  #sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+    background: #141418; border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; z-index: 120;
+    transition: transform .2s ease;
   }
-  .navbar-vertical .nav-link { gap: 10px; font-size: .83rem; border-radius: 6px; margin: 1px 8px; padding: 8px 10px; }
-  .navbar-vertical .nav-link.active { background: var(--surface3); color: #fff; font-weight: 600; }
-  .navbar-vertical .nav-link-icon { width: 18px; display: inline-flex; justify-content: center; font-size: 1.05rem; }
+  @media (max-width: 991px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main.page-wrapper { margin-left: 0 !important; }
+  }
+  @media (min-width: 992px) {
+    #main.page-wrapper { margin-left: var(--sidebar-w); }
+  }
+  #sidebar .sh-nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 7px 10px; border-radius: 6px; border: none; background: transparent;
+    color: #a1a1aa; font-size: 13px; font-weight: 500; text-align: left;
+    cursor: pointer; transition: background .12s, color .12s; text-decoration: none;
+  }
+  #sidebar .sh-nav-btn:hover { background: rgba(255,255,255,0.06); color: #fafafa; }
+  #sidebar .sh-nav-btn.active { background: #27272a; color: #fafafa; font-weight: 600; }
+  #sidebar .sh-nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .85; }
 
   /* ── Main ──────────────────────────────────────── */
   #main.page-wrapper { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
@@ -155,44 +175,48 @@
 <body>
 
 <div class="page">
-<!-- Sidebar (Tabler Modern CMS Vertical Navbar) -->
-<aside id="sidebar" class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
-  <div class="container-fluid">
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+<!-- Sidebar (shadcn/ui + Tailwind + Lucide) -->
+<aside id="sidebar">
+  <div class="flex items-center justify-between px-4 h-[54px] border-b border-white/[0.07]">
+    <a href="#" onclick="showPage('dashboard');return false" class="flex items-center gap-2.5 text-zinc-100 font-semibold tracking-[0.12em] text-sm no-underline">
+      <img src="/assets/logo.png" alt="DAVAI" class="w-[22px] h-[22px] rounded object-contain"/>
+      <span>DAVAI</span>
+    </a>
+    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden text-zinc-400 hover:text-white bg-transparent border-0 p-1 cursor-pointer">
+      <i data-lucide="x"></i>
     </button>
-    <h1 class="navbar-brand navbar-brand-autodark">
-      <a href="#" onclick="showPage('dashboard');return false" class="d-flex align-items-center gap-2 text-decoration-none text-white" style="letter-spacing:.14em;font-size:.92rem">
-        <img src="/assets/logo.png" alt="DAVAI" width="22" height="22" style="border-radius:5px;object-fit:contain">
-        DAVAI
-      </a>
-    </h1>
-    <div class="collapse navbar-collapse" id="sidebar-menu">
-      <ul class="navbar-nav pt-lg-3">
-        <li class="nav-item"><a class="nav-link active" href="#" onclick="showPage('dashboard');return false"><span class="nav-link-icon"><i class="ti ti-layout-dashboard"></i></span><span class="nav-link-title">Dashboard</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('users');return false"><span class="nav-link-icon"><i class="ti ti-users"></i></span><span class="nav-link-title">Students / Users</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('homework');return false"><span class="nav-link-icon"><i class="ti ti-checklist"></i></span><span class="nav-link-title">Homework</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('payments');return false"><span class="nav-link-icon"><i class="ti ti-credit-card"></i></span><span class="nav-link-title">Payments</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('codes');return false"><span class="nav-link-icon"><i class="ti ti-key"></i></span><span class="nav-link-title">Promo Codes</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('announcements');return false"><span class="nav-link-icon"><i class="ti ti-speakerphone"></i></span><span class="nav-link-title">Announcements</span></a></li>
+  </div>
 
-        <li class="nav-item mt-3 pt-3 border-top border-secondary-subtle"><a class="nav-link" href="#" onclick="showPage('prompts');return false"><span class="nav-link-icon"><i class="ti ti-message-code"></i></span><span class="nav-link-title">Coach Prompts</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('chatlogs');return false"><span class="nav-link-icon"><i class="ti ti-robot"></i></span><span class="nav-link-title">AI Chat Logs</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('devices');return false"><span class="nav-link-icon"><i class="ti ti-device-mobile"></i></span><span class="nav-link-title">Cihazlar & Konum</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('site');return false"><span class="nav-link-icon"><i class="ti ti-palette"></i></span><span class="nav-link-title">Site Editor</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('settings');return false"><span class="nav-link-icon"><i class="ti ti-settings"></i></span><span class="nav-link-title">Settings</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('logs');return false"><span class="nav-link-icon"><i class="ti ti-terminal-2"></i></span><span class="nav-link-title">Rate Logs</span></a></li>
+  <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+    <button class="sh-nav-btn active" onclick="showPage('dashboard')"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+    <button class="sh-nav-btn" onclick="showPage('users')"><i data-lucide="users"></i><span>Students / Users</span></button>
+    <button class="sh-nav-btn" onclick="showPage('homework')"><i data-lucide="check-square"></i><span>Homework</span></button>
+    <button class="sh-nav-btn" onclick="showPage('payments')"><i data-lucide="credit-card"></i><span>Payments</span></button>
+    <button class="sh-nav-btn" onclick="showPage('codes')"><i data-lucide="key-round"></i><span>Promo Codes</span></button>
+    <button class="sh-nav-btn" onclick="showPage('announcements')"><i data-lucide="megaphone"></i><span>Announcements</span></button>
 
-        <li class="nav-item mt-auto pt-3 border-top border-secondary-subtle"><a class="nav-link text-danger" href="#" onclick="doLogout();return false"><span class="nav-link-icon"><i class="ti ti-logout"></i></span><span class="nav-link-title">Sign Out</span></a></li>
-      </ul>
-    </div>
+    <div class="my-2.5 border-t border-white/[0.07]"></div>
+
+    <button class="sh-nav-btn" onclick="showPage('prompts')"><i data-lucide="message-square-code"></i><span>Coach Prompts</span></button>
+    <button class="sh-nav-btn" onclick="showPage('chatlogs')"><i data-lucide="bot"></i><span>AI Chat Logs</span></button>
+    <button class="sh-nav-btn" onclick="showPage('devices')"><i data-lucide="smartphone"></i><span>Cihazlar & Konum</span></button>
+    <button class="sh-nav-btn" onclick="showPage('site')"><i data-lucide="palette"></i><span>Site Editor</span></button>
+    <button class="sh-nav-btn" onclick="showPage('settings')"><i data-lucide="settings"></i><span>Settings</span></button>
+    <button class="sh-nav-btn" onclick="showPage('logs')"><i data-lucide="terminal"></i><span>Rate Logs</span></button>
+  </nav>
+
+  <div class="p-2.5 border-t border-white/[0.07]">
+    <button class="sh-nav-btn text-red-400 hover:text-red-300" onclick="doLogout()"><i data-lucide="log-out"></i><span>Sign Out</span></button>
   </div>
 </aside>
 
 <!-- Main -->
 <div id="main" class="page-wrapper">
   <div class="topbar">
-    <div class="d-flex align-items-center gap-2">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden text-zinc-300 hover:text-white bg-transparent border border-white/10 rounded px-2 py-1 cursor-pointer">
+        <i data-lucide="menu" style="width:16px;height:16px"></i>
+      </button>
       <span class="topbar-title" id="topbar-title">Dashboard</span>
     </div>
     <div class="topbar-right">
@@ -843,6 +867,8 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
 
 <script>
 const TOKEN = () => localStorage.getItem('davai_admin_token');
@@ -894,24 +920,25 @@ const PAGE_TITLES = {
   logs:          'Rate Logs',
 };
 
+function toggleMobileSidebar(open) {
+  const sb = document.getElementById('sidebar');
+  if (sb) sb.classList.toggle('open', open);
+}
+
 function showPage(name) {
   document.querySelectorAll('.content > .page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('#sidebar .nav-link').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('#sidebar .sh-nav-btn').forEach(n => n.classList.remove('active'));
 
   const pEl = document.getElementById('page-' + name);
   if (pEl) pEl.classList.add('active');
 
-  document.querySelectorAll('#sidebar .nav-link').forEach(n => {
+  document.querySelectorAll('#sidebar .sh-nav-btn').forEach(n => {
     if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'")) {
       n.classList.add('active');
     }
   });
 
-  const menu = document.getElementById('sidebar-menu');
-  if (menu && menu.classList.contains('show') && window.bootstrap) {
-    const col = bootstrap.Collapse.getInstance(menu);
-    if (col) col.hide();
-  }
+  toggleMobileSidebar(false);
 
   document.getElementById('topbar-title').textContent = PAGE_TITLES[name] || name;
 
