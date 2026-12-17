@@ -23,6 +23,8 @@ db.exec(`
     plan        TEXT NOT NULL DEFAULT 'free',
     program     TEXT NOT NULL DEFAULT 'IB',
     school      TEXT,
+    avatar_url  TEXT,
+    banner_url  TEXT,
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -158,6 +160,15 @@ const insertSetting = db.prepare(`
 `);
 for (const [key, val] of defaultPaymentSettings) {
   insertSetting.run(key, val);
+}
+
+// Safe migrations for existing databases
+const userCols = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
+if (!userCols.includes('avatar_url')) {
+  try { db.exec("ALTER TABLE users ADD COLUMN avatar_url TEXT"); } catch (_) {}
+}
+if (!userCols.includes('banner_url')) {
+  try { db.exec("ALTER TABLE users ADD COLUMN banner_url TEXT"); } catch (_) {}
 }
 
 module.exports = db;

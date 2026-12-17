@@ -666,19 +666,23 @@
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="modal-label">Anthropic API Base URL</label>
-                  <input class="form-ctrl" id="ai-base-url" placeholder="https://app.claude.gg/v1"/>
+                  <input class="form-ctrl" id="ai-base-url" placeholder="https://openapi.octotech.az" oninput="scheduleFetchAIModels()"/>
                 </div>
                 <div class="col-md-6">
                   <label class="modal-label">Anthropic API Key</label>
                   <div style="display:flex;gap:8px">
-                    <input class="form-ctrl" id="ai-api-key" type="password" placeholder="Enter key to update..."/>
+                    <input class="form-ctrl" id="ai-api-key" type="password" placeholder="Enter key to update..." oninput="scheduleFetchAIModels()"/>
                     <button class="btn-sm-ghost" onclick="toggleKeyVisibility()"><i class="bi bi-eye"></i></button>
                   </div>
                   <div style="font-size:.72rem;color:#71717a;margin-top:4px" id="ai-key-hint"></div>
                 </div>
                 <div class="col-md-6">
                   <label class="modal-label">Active AI Model</label>
-                  <select class="form-ctrl" id="model-select"></select>
+                  <div style="display:flex;gap:8px">
+                    <select class="form-ctrl" id="model-select"></select>
+                    <button class="btn-sm-ghost" type="button" onclick="fetchAIModels(true)" title="Fetch models from API"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                  <div style="font-size:.72rem;color:#71717a;margin-top:4px" id="ai-models-status"></div>
                 </div>
                 <div class="col-md-6">
                   <label class="modal-label">Max Tokens / Reply</label>
@@ -1374,11 +1378,65 @@ async function resetSiteConfig() {
   toast('Reset to default');
 }
 
+let _aiModelsTimer = null;
+let _savedActiveModel = '';
+let _aiKeyAlreadySet = false;
+
+function renderModelOptions(models, selectedId) {
+  const mSel = document.getElementById('model-select');
+  if (!mSel) return;
+  const list = Array.isArray(models) ? [...models] : [];
+  if (selectedId && !list.some(m => m.id === selectedId)) {
+    list.unshift({ id: selectedId, label: selectedId + ' (current)' });
+  }
+  mSel.innerHTML = list.map(m => `
+    <option value="${esc(m.id)}" ${m.id === selectedId ? 'selected' : ''}>${esc(m.label || m.id)}</option>
+  `).join('');
+}
+
+function scheduleFetchAIModels() {
+  clearTimeout(_aiModelsTimer);
+  _aiModelsTimer = setTimeout(() => fetchAIModels(false), 600);
+}
+
+async function fetchAIModels(manual) {
+  const baseUrl = (document.getElementById('ai-base-url')?.value || '').trim();
+  const apiKey  = (document.getElementById('ai-api-key')?.value || '').trim();
+  const statusEl = document.getElementById('ai-models-status');
+  if (!baseUrl) {
+    if (manual && statusEl) statusEl.innerHTML = '<span style="color:#fbbf24">Enter Base URL first.</span>';
+    return;
+  }
+  if (!apiKey && !_aiKeyAlreadySet) {
+    if (manual && statusEl) statusEl.innerHTML = '<span style="color:#fbbf24">Enter API Key first.</span>';
+    return;
+  }
+  if (statusEl) statusEl.innerHTML = '<span style="color:#a1a1aa">Fetching models from API...</span>';
+  try {
+    const payload = { base_url: baseUrl };
+    if (apiKey) payload.api_key = apiKey;
+    const res = await api('POST', '/admin/api/ai-models', payload);
+    const d = await res.json();
+    if (res.ok && d.ok && Array.isArray(d.models) && d.models.length > 0) {
+      const currentVal = document.getElementById('model-select')?.value || _savedActiveModel;
+      renderModelOptions(d.models, currentVal);
+      if (statusEl) statusEl.innerHTML = `<span style="color:#22c55e">${d.models.length} models loaded from API</span>`;
+    } else {
+      if (statusEl) statusEl.innerHTML = `<span style="color:#fbbf24">Could not load models: ${esc(d.error || 'No models returned')}</span>`;
+    }
+  } catch (e) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:#ef4444">Failed to fetch models</span>`;
+  }
+}
+
 // ── Settings Loader ───────────────────────────────────────────
 async function loadSettings() {
   const res = await api('GET', '/admin/api/ai-config');
   if (!res.ok) return;
   const d = await res.json();
+
+  _savedActiveModel = d.active_model || '';
+  _aiKeyAlreadySet  = !!d.api_key_set;
 
   document.getElementById('ai-base-url').value     = d.base_url || '';
   document.getElementById('ai-max-tokens').value   = d.max_tokens || 3000;
@@ -1387,10 +1445,10 @@ async function loadSettings() {
   document.getElementById('ai-promax-limit').value = d.promax_limit || 150;
   document.getElementById('ai-key-hint').textContent = d.api_key_set ? `Key set: ${d.api_key_hint}` : 'No API key set';
 
-  const mSel = document.getElementById('model-select');
-  mSel.innerHTML = (d.models || []).map(m => `
-    <option value="${m.id}" ${m.id === d.active_model ? 'selected' : ''}>${m.label}</option>
-  `).join('');
+  renderModelOptions(d.models || [], d.active_model);
+  if (d.base_url && d.api_key_set) {
+    fetchAIModels(false);
+  }
 
   // Stats status
   const sRes = await api('GET', '/admin/api/stats');

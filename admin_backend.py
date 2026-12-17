@@ -447,6 +447,8 @@ def handle(method: str, path: str, body: dict, token: str) -> tuple:
         return _ai_config_get()
     if path == "/admin/api/ai-config" and method == "POST":
         return _ai_config_set(body)
+    if path == "/admin/api/ai-models" and method in ("GET", "POST"):
+        return _ai_models_fetch(body)
 
     # System Prompts for AI Modes
     if path == "/admin/api/prompts" and method == "GET":
@@ -911,13 +913,100 @@ AI_DEFAULTS = {
     "hourly_limit":  "20",
 }
 
+DEFAULT_MODELS = [
+    {"id": "davai",               "label": "DAVAI Model Router — default"},
+    {"id": "claude-sonnet-5",     "label": "Claude Sonnet 5 — recommended"},
+    {"id": "claude-sonnet-5-5",   "label": "Claude Sonnet 5.5 — deep thinking"},
+    {"id": "claude-opus-5-5",     "label": "Claude Opus 5.5 — most powerful"},
+    {"id": "claude-fable-5.2",    "label": "Claude Fable 5.2 — creative"},
+    {"id": "claude-sonnet-4-6",   "label": "Claude Sonnet 4.6 — balanced"},
+    {"id": "claude-haiku-5-5",    "label": "Claude Haiku 5.5 — fastest"},
+]
+
+def _ai_models_fetch(body):
+    import urllib.request, urllib.error, ssl
+    rows = db().execute("SELECT key, value FROM ai_config").fetchall()
+    cfg  = {r["key"]: r["value"] for r in rows}
+
+    base_url = str((body or {}).get("base_url") or cfg.get("base_url") or "").strip().rstrip("/")
+    api_key  = str((body or {}).get("api_key")  or cfg.get("api_key")  or "").strip()
+
+    if not base_url:
+        return 400, {"ok": False, "error": "Base URL is required.", "models": []}
+    if not api_key:
+        return 400, {"ok": False, "error": "API Key is required.", "models": []}
+
+    # Build candidate /models endpoints (supports both OpenAI and Anthropic style base URLs)
+    if base_url.endswith("/models"):
+        candidates = [base_url]
+    elif base_url.endswith("/v1"):
+        candidates = [base_url + "/models"]
+    else:
+        candidates = [base_url + "/v1/models", base_url + "/models"]
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+    }
+
+    last_err = "Could not fetch models."
+    ctx = ssl.create_default_context()
+    for url in candidates:
+        try:
+            req = urllib.request.Request(url, headers=headers, method="GET")
+            with urllib.request.urlopen(req, timeout=12, context=ctx) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                data = json.loads(raw)
+                items = None
+                if isinstance(data, dict):
+                    items = data.get("data") if isinstance(data.get("data"), list) else (
+                            data.get("models") if isinstance(data.get("models"), list) else None)
+                elif isinstance(data, list):
+                    items = data
+
+                if items is not None:
+                    seen = set()
+                    models = []
+                    for it in items:
+                        if isinstance(it, str):
+                            mid, label = it.strip(), it.strip()
+                        elif isinstance(it, dict):
+                            mid = str(it.get("id") or it.get("name") or it.get("model") or "").strip()
+                            disp = str(it.get("display_name") or it.get("label") or "").strip()
+                            label = f"{disp} ({mid})" if (disp and disp != mid) else mid
+                        else:
+                            continue
+                        if mid and mid not in seen:
+                            seen.add(mid)
+                            models.append({"id": mid, "label": label})
+                    models.sort(key=lambda m: m["id"].lower())
+                    return 200, {"ok": True, "models": models, "count": len(models), "source": url}
+                last_err = "Unexpected response format from models endpoint."
+        except urllib.error.HTTPError as e:
+            try:
+                err_txt = e.read().decode("utf-8", errors="replace")[:200]
+            except Exception:
+                err_txt = str(e)
+            last_err = f"HTTP {e.code}: {err_txt}"
+        except Exception as e:
+            last_err = str(e)
+
+    return 200, {"ok": False, "error": last_err, "models": []}
+
 def _ai_config_get():
     rows = db().execute("SELECT key, value FROM ai_config").fetchall()
     cfg  = {r["key"]: r["value"] for r in rows}
     key  = cfg.get("api_key", "")
+    active = cfg.get("active_model", AI_DEFAULTS["active_model"])
+    models = list(DEFAULT_MODELS)
+    if active and not any(m["id"] == active for m in models):
+        models.insert(0, {"id": active, "label": active})
     return 200, {
         "base_url":      cfg.get("base_url",     AI_DEFAULTS["base_url"]),
-        "active_model":  cfg.get("active_model", AI_DEFAULTS["active_model"]),
+        "active_model":  active,
         "api_key_set":   bool(key),
         "api_key_hint":  (key[:6] + "..." + key[-4:]) if len(key) > 12 else ("*" * len(key) if key else ""),
         "max_tokens":    int(cfg.get("max_tokens",   AI_DEFAULTS["max_tokens"])),
@@ -925,15 +1014,7 @@ def _ai_config_get():
         "pro_limit":     int(cfg.get("pro_limit",    AI_DEFAULTS["pro_limit"])),
         "promax_limit":  int(cfg.get("promax_limit", AI_DEFAULTS["promax_limit"])),
         "hourly_limit":  int(cfg.get("hourly_limit", AI_DEFAULTS["hourly_limit"])),
-        "models": [
-            {"id": "davai",               "label": "DAVAI Model Router — default"},
-            {"id": "claude-sonnet-5",     "label": "Claude Sonnet 5 — recommended"},
-            {"id": "claude-sonnet-5-5",   "label": "Claude Sonnet 5.5 — deep thinking"},
-            {"id": "claude-opus-5-5",     "label": "Claude Opus 5.5 — most powerful"},
-            {"id": "claude-fable-5.2",    "label": "Claude Fable 5.2 — creative"},
-            {"id": "claude-sonnet-4-6",   "label": "Claude Sonnet 4.6 — balanced"},
-            {"id": "claude-haiku-5-5",    "label": "Claude Haiku 5.5 — fastest"},
-        ],
+        "models":        models,
     }
 
 def _ai_config_set(body):

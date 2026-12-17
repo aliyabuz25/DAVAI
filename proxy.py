@@ -96,7 +96,9 @@ def _is_node_route(path):
         p == "/homework" or p.startswith("/homework/") or
         p == "/chat" or p.startswith("/chat/") or
         p == "/payment" or p.startswith("/payment/") or
-        p == "/config" or p.startswith("/config/")
+        p == "/config" or p.startswith("/config/") or
+        p == "/api/profile" or p.startswith("/api/profile/") or
+        p.startswith("/uploads/")
     )
 
 # ── Accounts (Supabase) ──────────────────────────────────────────

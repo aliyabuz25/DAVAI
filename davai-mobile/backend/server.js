@@ -5,6 +5,7 @@ try { dns.setDefaultResultOrder('ipv4first'); } catch (_) {}
 const express = require('express');
 const cors    = require('cors');
 const path    = require('path');
+const fs      = require('fs');
 
 const app = express();
 
@@ -45,12 +46,19 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// ── Static Uploads (Profile avatars & banners) ────────────────
+const DATA_DIR    = process.env.DATA_DIR || (fs.existsSync('/app/data') ? '/app/data' : path.join(__dirname, 'data'));
+const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+fs.mkdirSync(path.join(UPLOADS_DIR, 'profile'), { recursive: true });
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
+
 // ── Routes ────────────────────────────────────────────────────
-app.use('/auth',     require('./routes/auth'));
-app.use('/homework', require('./routes/homework'));
-app.use('/chat',     require('./routes/chat'));
-app.use('/payment',  require('./routes/payment'));
-app.use('/config',   require('./routes/config'));
+app.use('/auth',        require('./routes/auth'));
+app.use('/homework',    require('./routes/homework'));
+app.use('/chat',        require('./routes/chat'));
+app.use('/payment',     require('./routes/payment'));
+app.use('/config',      require('./routes/config'));
+app.use('/api/profile', require('./routes/profile'));
 
 // ── Health check ──────────────────────────────────────────────
 app.get('/health', (req, res) => {

@@ -39,13 +39,15 @@ function verifyPassword(password, stored) {
 
 function safeUser(row) {
   return {
-    id:        row.id,
-    name:      row.name,
-    email:     row.email,
-    plan:      row.plan,
-    program:   row.program,
-    school:    row.school  || null,
-    createdAt: row.created_at,
+    id:         row.id,
+    name:       row.name,
+    email:      row.email,
+    plan:       row.plan,
+    program:    row.program,
+    school:     row.school     || null,
+    avatar_url: row.avatar_url || null,
+    banner_url: row.banner_url || null,
+    createdAt:  row.created_at,
   };
 }
 
@@ -99,11 +101,16 @@ router.get('/me', require('../middleware/auth').authMiddleware, (req, res) => {
 
 // PATCH /auth/me
 router.patch('/me', require('../middleware/auth').authMiddleware, (req, res) => {
-  const { name, program, school } = req.body;
+  const { name, program, school, avatar_url, banner_url } = req.body;
   db.prepare(`
-    UPDATE users SET name = COALESCE(?, name), program = COALESCE(?, program), school = COALESCE(?, school)
+    UPDATE users
+    SET name       = COALESCE(?, name),
+        program    = COALESCE(?, program),
+        school     = COALESCE(?, school),
+        avatar_url = COALESCE(?, avatar_url),
+        banner_url = COALESCE(?, banner_url)
     WHERE id = ?
-  `).run(name || null, program || null, school || null, req.userId);
+  `).run(name || null, program || null, school || null, avatar_url !== undefined ? avatar_url : null, banner_url !== undefined ? banner_url : null, req.userId);
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.userId);
   return res.json(safeUser(user));
