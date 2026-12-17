@@ -765,7 +765,17 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
 
     # ── Serve admin static file ──────────────────────────────────────
     def _serve_admin_file(self, filename):
-        fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "admin", filename)
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        next_out = os.path.join(base_dir, "admin-next", "out")
+        if os.path.isdir(next_out):
+            mapped = {
+                "index.html": "index.html",
+                "login.html": os.path.join("login", "index.html"),
+                "setup.html": os.path.join("setup", "index.html"),
+            }.get(filename, filename)
+            fp = os.path.join(next_out, mapped)
+        else:
+            fp = os.path.join(base_dir, "admin", filename)
         if not os.path.isfile(fp):
             self.send_response(404); self.end_headers()
             self.wfile.write(b"Not found"); return
@@ -775,6 +785,25 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _serve_admin_asset(self, rel_path):
+        import mimetypes
+        next_out = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "admin-next", "out"))
+        fp = os.path.realpath(os.path.join(next_out, rel_path.lstrip("/")))
+        if not fp.startswith(next_out + os.sep) or not os.path.isfile(fp):
+            self.send_response(404); self.end_headers(); return
+        ctype, _ = mimetypes.guess_type(fp)
+        if fp.endswith(".js"): ctype = "application/javascript; charset=utf-8"
+        elif fp.endswith(".css"): ctype = "text/css; charset=utf-8"
+        elif fp.endswith(".woff2"): ctype = "font/woff2"
+        with open(fp, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype or "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable" if "/_next/static/" in rel_path else "no-store")
         self.end_headers()
         self.wfile.write(data)
 
@@ -1107,16 +1136,20 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
             status, resp = _admin.handle("GET", path, body, token)
             self._json(status, resp); return
 
-        # ── Admin UI pages ───────────────────────────────────────────
+        # ── Admin UI pages (Next.js static export) ───────────────────
         if path in ("/admin", "/admin/"):
             # check setup
             if not _admin.is_setup_done():
-                self._redirect("/admin/setup"); return
+                self._redirect("/admin/setup/"); return
             self._serve_admin_file("index.html"); return
-        if path == "/admin/setup":
+        if path in ("/admin/setup", "/admin/setup/"):
             self._serve_admin_file("setup.html"); return
-        if path == "/admin/login":
+        if path in ("/admin/login", "/admin/login/"):
             self._serve_admin_file("login.html"); return
+        if path.startswith("/admin/_next/") or path.startswith("/admin/"):
+            rel = path[len("/admin/"):]
+            if rel and not rel.startswith("api/"):
+                self._serve_admin_asset(rel); return
 
         if path == "/health":
             self._json(200, {"ok": True, "ai": bool(get_ai_config().get("api_key"))}); return

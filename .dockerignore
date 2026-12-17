@@ -1,6 +1,9 @@
 .git
 .gitignore
 node_modules
+admin-next/node_modules
+admin-next/.next
+admin-next/out
 davai-mobile/node_modules
 davai-mobile/src
 davai-mobile/android

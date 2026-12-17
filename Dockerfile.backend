@@ -19,6 +19,12 @@ RUN cd /app/davai-mobile/backend \
 # Copy full application codebase
 COPY . .
 
+# Build Next.js TypeScript Admin Panel and clean build-only caches
+RUN cd /app/admin-next \
+    && npm install --no-audit --no-fund \
+    && npm run build \
+    && rm -rf /app/admin-next/node_modules /app/admin-next/.next /root/.npm /tmp/*
+
 # Setup directories and permissions
 RUN mkdir -p /app/data /app/uploads \
     && chmod +x /app/docker-entrypoint.sh \
