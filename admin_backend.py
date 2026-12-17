@@ -1009,6 +1009,7 @@ def _ai_config_get():
     return 200, {
         "base_url":      cfg.get("base_url",     AI_DEFAULTS["base_url"]),
         "active_model":  active,
+        "api_key":       key,
         "api_key_set":   bool(key),
         "api_key_hint":  (key[:6] + "..." + key[-4:]) if len(key) > 12 else ("*" * len(key) if key else ""),
         "max_tokens":    int(cfg.get("max_tokens",   AI_DEFAULTS["max_tokens"])),

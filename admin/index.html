@@ -1439,6 +1439,7 @@ async function loadSettings() {
   _aiKeyAlreadySet  = !!d.api_key_set;
 
   document.getElementById('ai-base-url').value     = d.base_url || '';
+  document.getElementById('ai-api-key').value      = d.api_key || '';
   document.getElementById('ai-max-tokens').value   = d.max_tokens || 3000;
   document.getElementById('ai-free-limit').value   = d.free_limit || 15;
   document.getElementById('ai-pro-limit').value    = d.pro_limit || 60;
@@ -1478,7 +1479,6 @@ async function saveAIConfig() {
 
   const res = await api('POST', '/admin/api/ai-config', payload);
   if (res.ok) {
-    document.getElementById('ai-api-key').value = '';
     toast('AI configuration and limits updated!');
     loadSettings();
   }
